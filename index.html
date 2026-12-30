@@ -95,7 +95,7 @@ function render(c){
       e.preventDefault();
       const box=$('embed');box.className=em.sp?'sp':'';box.style.display='block';
       box.innerHTML='';const f=document.createElement('iframe');
-      f.src=em.src;f.allow='autoplay; encrypted-media';f.allowFullscreen=true;box.appendChild(f);
+      f.src=em.src;f.referrerPolicy='strict-origin-when-cross-origin';f.allow='autoplay; encrypted-media';f.allowFullscreen=true;box.appendChild(f);
     }
   };
   const L=$('letter');L.innerHTML='';
