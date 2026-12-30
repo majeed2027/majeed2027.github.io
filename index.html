@@ -33,6 +33,16 @@ hr{border:0;border-top:1.5px solid var(--ink);opacity:.5;margin:30px 0 22px}
 #letter p{margin:0 0 20px;white-space:pre-line;opacity:0;transform:translateY(10px);transition:opacity .8s,transform .8s}
 #letter p.in{opacity:1;transform:none}
 .sign{font:700 26px "Aref Ruqaa",Amiri,serif;margin-top:8px;text-align:start}
+#since{margin:30px 0 4px}
+#since .names{font:700 clamp(26px,7vw,36px)/1.3 "Aref Ruqaa",Amiri,serif;display:flex;align-items:center;justify-content:center;gap:12px}
+#since .names svg{width:28px;height:28px;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{15%{transform:scale(1.25)}30%{transform:scale(1)}}
+#since .lbl{font:500 15px Tajawal,sans-serif;color:var(--soft);margin:6px 0 14px}
+#since .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#since .grid div{background:var(--wine2);color:var(--paper2);border-radius:12px;padding:10px 4px}
+#since .grid b{display:block;font:700 clamp(24px,7vw,32px)/1.1 Tajawal,sans-serif}
+#since .grid span{font:500 13px Tajawal,sans-serif;opacity:.85}
+#since .total{font:500 15px Tajawal,sans-serif;color:var(--soft);margin-top:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -51,6 +61,15 @@ hr{border:0;border-top:1.5px solid var(--ink);opacity:.5;margin:30px 0 22px}
     <div id="disc"><i></i></div>
   </div>
   <div id="embed"></div>
+  <section id="since" hidden>
+    <div class="names"><span id="n1"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4 6.4 4c2.4 0 3.9 1.4 5.6 3.4C13.7 5.4 15.2 4 17.6 4c4.1 0 6 4.4 4.4 7.7C19.5 16.4 12 21 12 21z" fill="#c9304a"/></svg><span id="n2"></span></div>
+    <p class="lbl">صار لنا مع بعض</p>
+    <div class="grid">
+      <div><b id="sy">0</b><span>سنة</span></div><div><b id="sm">0</b><span>شهر</span></div><div><b id="sd">0</b><span>يوم</span></div>
+      <div><b id="sh">0</b><span>ساعة</span></div><div><b id="smin">0</b><span>دقيقة</span></div><div><b id="ss">0</b><span>ثانية</span></div>
+    </div>
+    <p class="total" id="total"></p>
+  </section>
   <hr>
   <div id="letter"></div>
   <p class="sign" id="sign"></p>
@@ -70,7 +89,7 @@ const fallback=`العنوان: كل عام وأنت حبي
 function parse(txt){
   const [head,...rest]=txt.replace(/\r/g,'').split(/^===.*$/m);
   const get=k=>{const m=head.match(new RegExp('^'+k+'\\s*:\\s*(.*)$','m'));return m?m[1].trim():'';};
-  return{title:get('العنوان'),song:get('اسم الأغنية'),artist:get('المغني'),link:get('رابط الأغنية'),sign:get('التوقيع'),
+  return{title:get('العنوان'),song:get('اسم الأغنية'),artist:get('المغني'),link:get('رابط الأغنية'),sign:get('التوقيع'),names:get('الأسماء'),start:get('تاريخ البداية'),
     paras:rest.join('').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)};
 }
 
@@ -82,7 +101,30 @@ function embedFor(url){
   return null;
 }
 
+function since(c){
+  let d=null,s=c.start.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x));
+  let m=s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if(m)d=new Date(+m[1],m[2]-1,+m[3]);
+  else if(m=s.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/))d=new Date(+m[3],m[2]-1,+m[1]);
+  if(!d||isNaN(d))return;
+  const nm=c.names.split(/\s+و\s*|\s*&\s*|\s*-\s*|،|,/).map(x=>x.trim()).filter(Boolean);
+  $('n1').textContent=nm[0]||'';$('n2').textContent=nm[1]||'';
+  $('since').hidden=false;
+  const tick=()=>{
+    const now=new Date();
+    let y=now.getFullYear()-d.getFullYear(),mo=now.getMonth()-d.getMonth(),dd=now.getDate()-d.getDate();
+    if(dd<0){mo--;dd+=new Date(now.getFullYear(),now.getMonth(),0).getDate();}
+    if(mo<0){y--;mo+=12;}
+    $('sy').textContent=Math.max(y,0);$('sm').textContent=Math.max(mo,0);$('sd').textContent=Math.max(dd,0);
+    $('sh').textContent=now.getHours();$('smin').textContent=now.getMinutes();$('ss').textContent=now.getSeconds();
+    const days=Math.floor((now-d)/864e5);
+    $('total').textContent=`يعني ${days.toLocaleString('ar-SA')} يوم من الحب`;
+  };
+  tick();setInterval(tick,1000);
+}
+
 function render(c){
+  since(c);
   if(c.title){$('title').textContent=c.title;document.title=c.title;}
   $('songName').textContent=c.song;$('artist').textContent=c.artist;
   $('song').hidden=!c.song&&!c.link;
