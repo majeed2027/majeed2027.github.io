@@ -43,6 +43,15 @@ button{font:inherit;cursor:pointer}
 #env.open{animation:none}
 #intro .hint{font:500 15px Tajawal,sans-serif;background:var(--paper2);color:var(--wine);border-radius:999px;padding:10px 22px;min-height:44px;border:0}
 @keyframes bob{50%{transform:translateY(-8px)}}
+#wait{display:grid;gap:10px;justify-items:center}
+#wait[hidden]{display:none}
+#wait .wl{margin:0;font:700 clamp(18px,5vw,22px)/1.5 Amiri,serif}
+#wait .ic{display:grid;grid-template-columns:repeat(3,minmax(0,84px));gap:8px}
+#wait .ic div{background:#ffffff1c;border-radius:12px;padding:8px 4px}
+#wait b{display:block;font:700 28px/1.1 Tajawal,sans-serif}
+#wait span{font:500 13px Tajawal,sans-serif;opacity:.85}
+#env.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 </style>
 <div id="intro">
   <div class="wrap">
@@ -58,7 +67,11 @@ button{font:inherit;cursor:pointer}
         <text id="envName" x="150" y="196" text-anchor="middle" font-family="Aref Ruqaa" font-size="26" fill="#5e1020"></text>
       </svg>
     </button>
-    <button class="hint" id="openBtn">اضغطي على الظرف</button>
+    <div id="wait" hidden>
+      <p class="wl" id="waitMsg">الظرف ينفتح أول ما ندخل 2027</p>
+      <div class="ic"><div><b id="ch">0</b><span>ساعة</span></div><div><b id="cm">0</b><span>دقيقة</span></div><div><b id="cs">0</b><span>ثانية</span></div></div>
+    </div>
+    <button class="hint" id="openBtn" hidden>اضغطي على الظرف</button>
   </div>
 </div>
 
@@ -135,21 +148,6 @@ hr{border:0;border-top:1.5px solid var(--ink);opacity:.35;margin:34px 0 26px}
 .sign.in{opacity:1}
 </style>
   <hr>
-<style>
-#count{background:var(--wine2);color:var(--paper2);border-radius:16px;padding:22px 14px;margin-top:0}
-#count svg{width:34px;height:34px;display:block;margin:0 auto 6px}
-#count h2{color:var(--paper2)}
-#count .lbl{color:var(--paper2);opacity:.85}
-#count .grid3 div{background:#ffffff18}
-</style>
-  <section id="count" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z" fill="#fbe9dc"/><path d="M12 19s-3.2-2-4.2-4c-.7-1.4.1-3.2 1.8-3.2 1 0 1.7.6 2.4 1.4.7-.8 1.4-1.4 2.4-1.4 1.7 0 2.5 1.8 1.8 3.2-1 2-4.2 4-4.2 4z" fill="#c9304a"/></svg>
-    <h2>رسالتي لك مقفلة</h2>
-    <p class="lbl">تنفتح أول ما ندخل 2027</p>
-    <div class="grid3">
-      <div><b id="ch">0</b><span>ساعة</span></div><div><b id="cm">0</b><span>دقيقة</span></div><div><b id="cs">0</b><span>ثانية</span></div>
-    </div>
-  </section>
   <div id="letter" aria-live="off"></div>
   <button id="skip" hidden>اعرضي الرسالة كاملة</button>
   <p class="sign" id="sign"></p>
@@ -246,17 +244,17 @@ function since(c){
   tick();setInterval(tick,1000);
 }
 
-/* letter lock + countdown */
-let her='',unlocked=false,onUnlock=null;
-function lockLetter(){
-  if(Date.now()>=NEWYEAR){unlocked=true;return;}
-  $('count').hidden=false;
+/* envelope lock + countdown */
+let her='',unlocked=false;
+function lockEnvelope(){
+  if(Date.now()>=NEWYEAR){unlocked=true;$('openBtn').hidden=false;return;}
+  $('wait').hidden=false;
   const pad=n=>String(n).padStart(2,'0');
   const t=setInterval(tick,1000);tick();
   function tick(){
     const left=Math.max(0,NEWYEAR-Date.now())/1000;
     $('ch').textContent=Math.floor(left/3600);$('cm').textContent=pad(Math.floor(left%3600/60));$('cs').textContent=pad(Math.floor(left%60));
-    if(left<=0){clearInterval(t);$('count').hidden=true;unlocked=true;onUnlock&&onUnlock();}
+    if(left<=0){clearInterval(t);unlocked=true;$('wait').hidden=true;$('openBtn').hidden=false;}
   }
 }
 
@@ -309,16 +307,18 @@ function render(c){
   const nm=c.names.split(/\s+و\s*|\s*&\s*|\s*-\s*|،|,/).map(x=>x.trim()).filter(Boolean);
   her=nm[1]||'';
   $('envName').textContent=c.env||(her?'لـ'+her:'');
-  since(c);lockLetter();reasons(c.reasons);
+  since(c);lockEnvelope();reasons(c.reasons);
   $('sign').textContent=c.sign;
 }
 
 function open(){
-  if(opened||!C)return;opened=true;
+  if(opened||!C)return;
+  if(!unlocked){const e=$('env');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');return;}
+  opened=true;
   $('env').classList.add('open');
   setTimeout(()=>{$('intro').classList.add('gone');document.body.classList.remove('locked');},1500);
-  const watch=()=>{const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();typeLetter(C.paras,()=>$('sign').classList.add('in'));}},{threshold:.1});io.observe($('letter'));};
-  if(unlocked)watch();else onUnlock=watch;
+  const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();typeLetter(C.paras,()=>$('sign').classList.add('in'));}},{threshold:.1});
+  io.observe($('letter'));
 }
 $('env').onclick=open;$('openBtn').onclick=open;
 
