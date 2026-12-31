@@ -97,7 +97,8 @@ hr{border:0;border-top:1.5px solid var(--ink);opacity:.35;margin:34px 0 26px}
 #play{display:inline-flex;align-items:center;gap:8px;justify-content:center;background:#ff2a2a;color:#fff;text-decoration:none;border:0;border-radius:12px;min-height:44px;padding:0 16px;font:700 15px Tajawal,sans-serif;width:max-content}
 #embed{border-radius:8px;overflow:hidden;display:none}
 #song.playing{grid-template-columns:minmax(0,1fr)}
-#song.playing #disc{display:none}
+#song.playing #disc,#song.playing .info{display:none}
+#song.playing .cover{padding:6px}
 #embed iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
 #embed.sp iframe{aspect-ratio:auto;height:152px}
 #disc{width:clamp(84px,24vw,120px);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(#111 0 2px,#222 2px 4px);display:grid;place-items:center;box-shadow:0 6px 14px #0006}
@@ -107,7 +108,7 @@ hr{border:0;border-top:1.5px solid var(--ink);opacity:.35;margin:34px 0 26px}
 </style>
   <div id="song">
     <div class="cover">
-      <div><b id="songName"></b><br><span id="artist"></span></div>
+      <div class="info"><b id="songName"></b><br><span id="artist"></span></div>
       <a id="play" href="#" target="_blank" rel="noopener">
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="#fff"/></svg>
         شغّل الأغنية
