@@ -122,13 +122,6 @@ hr{border:0;border-top:1.5px solid var(--ink);opacity:.35;margin:34px 0 26px}
     <p class="total" id="total"></p>
   </section>
 
-  <section id="count" hidden>
-    <h2>باقي على 2027</h2>
-    <p class="lbl">وأول لحظة فيها بتكون معك</p>
-    <div class="grid3">
-      <div><b id="ch">0</b><span>ساعة</span></div><div><b id="cm">0</b><span>دقيقة</span></div><div><b id="cs">0</b><span>ثانية</span></div>
-    </div>
-  </section>
 
 <style>
 #letter{text-align:start;min-height:2em}
@@ -140,6 +133,21 @@ hr{border:0;border-top:1.5px solid var(--ink);opacity:.35;margin:34px 0 26px}
 .sign.in{opacity:1}
 </style>
   <hr>
+<style>
+#count{background:var(--wine2);color:var(--paper2);border-radius:16px;padding:22px 14px;margin-top:0}
+#count svg{width:34px;height:34px;display:block;margin:0 auto 6px}
+#count h2{color:var(--paper2)}
+#count .lbl{color:var(--paper2);opacity:.85}
+#count .grid3 div{background:#ffffff18}
+</style>
+  <section id="count" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z" fill="#fbe9dc"/><path d="M12 19s-3.2-2-4.2-4c-.7-1.4.1-3.2 1.8-3.2 1 0 1.7.6 2.4 1.4.7-.8 1.4-1.4 2.4-1.4 1.7 0 2.5 1.8 1.8 3.2-1 2-4.2 4-4.2 4z" fill="#c9304a"/></svg>
+    <h2>رسالتي لك مقفلة</h2>
+    <p class="lbl">تنفتح أول ما ندخل 2027</p>
+    <div class="grid3">
+      <div><b id="ch">0</b><span>ساعة</span></div><div><b id="cm">0</b><span>دقيقة</span></div><div><b id="cs">0</b><span>ثانية</span></div>
+    </div>
+  </section>
   <div id="letter" aria-live="off"></div>
   <button id="skip" hidden>اعرضي الرسالة كاملة</button>
   <p class="sign" id="sign"></p>
@@ -161,15 +169,6 @@ hr{border:0;border-top:1.5px solid var(--ink);opacity:.35;margin:34px 0 26px}
 
 </article>
 
-<!-- fireworks -->
-<style>
-#fw{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
-#hny{position:fixed;inset:0;z-index:31;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity 1s}
-#hny.on{opacity:1}
-#hny b{font:700 clamp(40px,11vw,72px)/1.2 "Aref Ruqaa",serif;color:#ffd9a0;text-shadow:0 4px 30px #000a;text-align:center}
-</style>
-<canvas id="fw" aria-hidden="true"></canvas>
-<div id="hny"><b id="hnyText"></b></div>
 
 <script>
 {
@@ -245,40 +244,18 @@ function since(c){
   tick();setInterval(tick,1000);
 }
 
-/* countdown + fireworks */
-let her='';
-function countdown(){
-  if(Date.now()>=NEWYEAR)return;
+/* letter lock + countdown */
+let her='',unlocked=false,onUnlock=null;
+function lockLetter(){
+  if(Date.now()>=NEWYEAR){unlocked=true;return;}
   $('count').hidden=false;
   const pad=n=>String(n).padStart(2,'0');
   const t=setInterval(tick,1000);tick();
   function tick(){
     const left=Math.max(0,NEWYEAR-Date.now())/1000;
     $('ch').textContent=Math.floor(left/3600);$('cm').textContent=pad(Math.floor(left%3600/60));$('cs').textContent=pad(Math.floor(left%60));
-    if(left<=0){clearInterval(t);$('count').hidden=true;celebrate();}
+    if(left<=0){clearInterval(t);$('count').hidden=true;unlocked=true;onUnlock&&onUnlock();}
   }
-}
-const cv=$('fw'),cx=cv.getContext('2d');let parts=[],running=false;
-const fit=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;};
-const ro=new ResizeObserver(fit);ro.observe(document.documentElement);
-const cols=['#ff4f8b','#ffd27a','#ffb3c4','#ffffff','#c9b6ff'];
-function burst(){
-  const x=cv.width*(.15+Math.random()*.7),y=cv.height*(.12+Math.random()*.35),c=cols[Math.floor(Math.random()*cols.length)];
-  for(let i=0;i<80;i++){const a=Math.random()*6.283,v=(1+Math.random()*4)*devicePixelRatio;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c});}
-}
-function frame(){
-  cx.clearRect(0,0,cv.width,cv.height);
-  parts=parts.filter(p=>p.l>0);
-  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.05*devicePixelRatio;p.vx*=.99;p.l-=.011;cx.globalAlpha=Math.max(p.l,0);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,2.2*devicePixelRatio,0,6.283);cx.fill();}
-  cx.globalAlpha=1;
-  if(parts.length||running)requestAnimationFrame(frame);else running=false;
-}
-function celebrate(){
-  $('hnyText').textContent=her?`سنة سعيدة يا ${her}`:'سنة سعيدة';
-  $('hny').classList.add('on');setTimeout(()=>$('hny').classList.remove('on'),6000);
-  if(reduce)return;
-  let n=0;running=true;const go=()=>{burst();if(++n<14)setTimeout(go,380);else running=false;};
-  go();frame();
 }
 
 /* typewriter letter */
@@ -330,19 +307,16 @@ function render(c){
   const nm=c.names.split(/\s+و\s*|\s*&\s*|\s*-\s*|،|,/).map(x=>x.trim()).filter(Boolean);
   her=nm[1]||'';
   $('envName').textContent=c.env||(her?'لـ'+her:'');
-  since(c);countdown();reasons(c.reasons);
+  since(c);lockLetter();reasons(c.reasons);
   $('sign').textContent=c.sign;
 }
 
 function open(){
   if(opened||!C)return;opened=true;
   $('env').classList.add('open');
-  startSong();
-  setTimeout(()=>{$('intro').classList.add('gone');document.body.classList.remove('locked');
-    if(Date.now()>=NEWYEAR&&Date.now()<NEWYEAR+3*864e5)setTimeout(celebrate,600);
-  },1500);
-  const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();typeLetter(C.paras,()=>$('sign').classList.add('in'));}},{threshold:.1});
-  io.observe($('letter'));
+  setTimeout(()=>{$('intro').classList.add('gone');document.body.classList.remove('locked');},1500);
+  const watch=()=>{const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();typeLetter(C.paras,()=>$('sign').classList.add('in'));}},{threshold:.1});io.observe($('letter'));};
+  if(unlocked)watch();else onUnlock=watch;
 }
 $('env').onclick=open;$('openBtn').onclick=open;
 
