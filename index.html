@@ -15,7 +15,7 @@ body{margin:0;min-height:100svh;background:radial-gradient(120% 90% at 50% 0%,va
 #paper{max-width:560px;margin:auto;background:linear-gradient(180deg,var(--paper2),var(--paper));padding:44px 30px 52px;filter:drop-shadow(0 18px 30px #0006);text-align:center;animation:rise .9s ease-out both}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 h1{font:700 clamp(34px,9vw,50px)/1.2 "Aref Ruqaa",Amiri,serif;margin:0}
-.sub{margin:4px 0 26px;font:500 15px Tajawal,sans-serif;color:var(--soft)}
+.sub{margin:10px 0 26px;font:700 clamp(18px,4.8vw,21px)/1.8 Amiri,serif;color:var(--soft);white-space:pre-line}
 #song{background:var(--wine2);border-radius:14px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;box-shadow:0 8px 18px #0004;text-align:start}
 #song .cover{background:#1d0a10;border-radius:8px;padding:14px;color:#fff;display:grid;gap:10px;border:5px solid var(--paper2)}
 #song b{font:700 17px/1.3 Tajawal,sans-serif}
@@ -125,7 +125,7 @@ function since(c){
 
 function render(c){
   since(c);
-  if(c.sub)$('sub').textContent=c.sub;
+  if(c.sub)$('sub').textContent=c.sub.split(/\s*\|\s*/).join('\n');
   if(c.title){$('title').textContent=c.title;document.title=c.title;}
   $('songName').textContent=c.song;$('artist').textContent=c.artist;
   $('song').hidden=!c.song&&!c.link;
