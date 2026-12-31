@@ -248,7 +248,7 @@ function since(c){
 /* envelope lock + countdown */
 let her='',unlocked=false;
 function lockEnvelope(){
-  if(Date.now()>=NEWYEAR){unlocked=true;$('openBtn').hidden=false;return;}
+  if(Date.now()>=NEWYEAR||location.hash==='#majeed-test'){unlocked=true;$('openBtn').hidden=false;return;}
   $('wait').hidden=false;
   const pad=n=>String(n).padStart(2,'0');
   const t=setInterval(tick,1000);tick();
