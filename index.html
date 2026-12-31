@@ -8,19 +8,80 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri:wght@400;700&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--wine:#5e1020;--wine2:#7a1a2c;--paper:#f8dfcc;--paper2:#fbe9dc;--ink:#4a1420;--soft:#8a4b55}
+:root{color-scheme:light;--wine:#5e1020;--wine2:#7a1a2c;--paper:#f8dfcc;--paper2:#fbe9dc;--ink:#4a1420;--soft:#8a4b55;--rose:#c9304a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100svh;background:radial-gradient(120% 90% at 50% 0%,var(--wine2),var(--wine) 70%);color:var(--ink);font:18px/2 Amiri,serif;overflow-x:clip;padding:28px 14px 48px}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100svh;background:radial-gradient(120% 90% at 50% 0%,var(--wine2),var(--wine) 70%) fixed;color:var(--ink);font:18px/2 Amiri,serif;overflow-x:clip;padding:28px 14px 64px}
+body.locked{overflow:hidden;height:100svh}
 :focus-visible{outline:3px solid #ffcf8a;outline-offset:3px}
-#paper{max-width:560px;margin:auto;background:linear-gradient(180deg,var(--paper2),var(--paper));padding:44px 30px 52px;filter:drop-shadow(0 18px 30px #0006);text-align:center;animation:rise .9s ease-out both}
-@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+
+<!-- falling hearts -->
+<style>
+#hearts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#hearts i{position:absolute;top:-40px;width:var(--s);height:var(--s);opacity:.55;animation:fall var(--d) linear var(--w) infinite;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4 6.4 4c2.4 0 3.9 1.4 5.6 3.4C13.7 5.4 15.2 4 17.6 4c4.1 0 6 4.4 4.4 7.7C19.5 16.4 12 21 12 21z' fill='%23ff8fa6'/%3E%3C/svg%3E")}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(40deg)}}
+</style>
+<div id="hearts" aria-hidden="true"></div>
+
+<!-- envelope intro -->
+<style>
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(110% 80% at 50% 30%,var(--wine2),var(--wine));transition:opacity .9s,visibility .9s}
+#intro.gone{opacity:0;visibility:hidden}
+#intro .wrap{display:grid;gap:18px;justify-items:center;text-align:center;color:var(--paper2);padding:20px}
+#intro small{font:500 15px Tajawal,sans-serif;opacity:.8}
+#env{background:none;border:0;padding:0;width:min(320px,82vw);aspect-ratio:3/2.2;animation:bob 3s ease-in-out infinite}
+#env svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 22px 36px #0007)}
+#env .flap{transform-origin:50% 26%;transform-box:view-box;transition:transform .8s}
+#env.open .flap{transform:scaleY(-1)}
+#env .card{transition:transform 1s .5s}
+#env.open .card{transform:translateY(-84px)}
+#env.open{animation:none}
+#intro .hint{font:500 15px Tajawal,sans-serif;background:var(--paper2);color:var(--wine);border-radius:999px;padding:10px 22px;min-height:44px;border:0}
+@keyframes bob{50%{transform:translateY(-8px)}}
+</style>
+<div id="intro">
+  <div class="wrap">
+    <small>وصلتك رسالة</small>
+    <button id="env" aria-label="افتحي الظرف">
+      <svg viewBox="0 0 300 220">
+        <g class="card"><rect x="38" y="66" width="224" height="140" rx="6" fill="#fbe9dc"/><text x="150" y="122" text-anchor="middle" font-family="Aref Ruqaa" font-size="34" fill="#5e1020">2027</text><path d="M150 162c-11-7-15-16-8-20 4-2 6 1 8 4 2-3 4-6 8-4 7 4 3 13-8 20z" fill="#c9304a"/></g>
+        <path d="M10 60h280v150H10z" fill="#f3cdb6"/>
+        <path d="M10 210l140-80 140 80z" fill="#ecc0a6"/>
+        <path d="M10 60l140 92 140-92" fill="#f6d6c2"/>
+        <path class="flap" d="M10 60h280L150 150z" fill="#f9dfcf"/>
+        <circle cx="150" cy="146" r="20" fill="#9b1d33"/><path d="M150 155c-9-6-12-13-6-16 3-1 5 1 6 3 1-2 3-4 6-3 6 3 3 10-6 16z" fill="#fbe9dc"/>
+        <text id="envName" x="150" y="196" text-anchor="middle" font-family="Aref Ruqaa" font-size="26" fill="#5e1020"></text>
+      </svg>
+    </button>
+    <button class="hint" id="openBtn">اضغطي على الظرف</button>
+  </div>
+</div>
+
+<!-- paper -->
+<style>
+#paper{position:relative;z-index:1;max-width:560px;margin:auto;background:linear-gradient(180deg,var(--paper2),var(--paper));padding:44px 30px 52px;filter:drop-shadow(0 18px 30px #0006);text-align:center}
 h1{font:700 clamp(34px,9vw,50px)/1.2 "Aref Ruqaa",Amiri,serif;margin:0}
 .sub{margin:10px 0 26px;font:700 clamp(18px,4.8vw,21px)/1.8 Amiri,serif;color:var(--soft);white-space:pre-line}
+h2{font:700 clamp(24px,6.5vw,30px)/1.3 "Aref Ruqaa",Amiri,serif;margin:0 0 6px}
+.lbl{font:500 15px Tajawal,sans-serif;color:var(--soft);margin:0 0 14px}
+section{margin-top:34px}
+hr{border:0;border-top:1.5px solid var(--ink);opacity:.35;margin:34px 0 26px}
+</style>
+<article id="paper">
+  <h1 id="title">كل عام وأنت حبي</h1>
+  <p class="sub" id="sub"></p>
+
+<style>
 #song{background:var(--wine2);border-radius:14px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;box-shadow:0 8px 18px #0004;text-align:start}
 #song .cover{background:#1d0a10;border-radius:8px;padding:14px;color:#fff;display:grid;gap:10px;border:5px solid var(--paper2)}
 #song b{font:700 17px/1.3 Tajawal,sans-serif}
 #song span{font:500 13px Tajawal,sans-serif;opacity:.7}
-#play{display:inline-flex;align-items:center;gap:8px;justify-content:center;background:#ff2a2a;color:#fff;text-decoration:none;border:0;border-radius:12px;min-height:44px;padding:0 16px;font:700 15px Tajawal,sans-serif;width:max-content;cursor:pointer}
+#play{display:inline-flex;align-items:center;gap:8px;justify-content:center;background:#ff2a2a;color:#fff;text-decoration:none;border:0;border-radius:12px;min-height:44px;padding:0 16px;font:700 15px Tajawal,sans-serif;width:max-content}
 #embed{margin-top:12px;border-radius:12px;overflow:hidden;display:none}
 #embed iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
 #embed.sp iframe{aspect-ratio:auto;height:152px}
@@ -28,28 +89,7 @@ h1{font:700 clamp(34px,9vw,50px)/1.2 "Aref Ruqaa",Amiri,serif;margin:0}
 #disc i{width:38%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#1d0a10 0 12%,#c94a5b 13% 100%)}
 #disc.spin{animation:spin 3.5s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-hr{border:0;border-top:1.5px solid var(--ink);opacity:.5;margin:30px 0 22px}
-#letter{text-align:start}
-#letter p{margin:0 0 20px;white-space:pre-line;opacity:0;transform:translateY(10px);transition:opacity .8s,transform .8s}
-#letter p.in{opacity:1;transform:none}
-.sign{font:700 26px "Aref Ruqaa",Amiri,serif;margin-top:8px;text-align:start}
-#since{margin:30px 0 4px}
-#since .names{font:700 clamp(26px,7vw,36px)/1.3 "Aref Ruqaa",Amiri,serif;display:flex;align-items:center;justify-content:center;gap:12px}
-#since .names svg{width:28px;height:28px;animation:beat 1.4s ease-in-out infinite}
-@keyframes beat{15%{transform:scale(1.25)}30%{transform:scale(1)}}
-#since .lbl{font:500 15px Tajawal,sans-serif;color:var(--soft);margin:6px 0 14px}
-#since .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#since .grid div{background:var(--wine2);color:var(--paper2);border-radius:12px;padding:10px 4px}
-#since .grid b{display:block;font:700 clamp(24px,7vw,32px)/1.1 Tajawal,sans-serif}
-#since .grid span{font:500 13px Tajawal,sans-serif;opacity:.85}
-#since .total{font:500 15px Tajawal,sans-serif;color:var(--soft);margin-top:12px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
-<body>
-<article id="paper">
-  <h1 id="title">كل عام وأنت حبي</h1>
-  <p class="sub" id="sub">شغّلي أغنيتنا، وخلّي الرسالة تحكي عني</p>
   <div id="song">
     <div class="cover">
       <div><b id="songName"></b><br><span id="artist"></span></div>
@@ -61,35 +101,93 @@ hr{border:0;border-top:1.5px solid var(--ink);opacity:.5;margin:30px 0 22px}
     <div id="disc"><i></i></div>
   </div>
   <div id="embed"></div>
+
+<style>
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid3 div{background:var(--wine2);color:var(--paper2);border-radius:12px;padding:10px 4px}
+.grid3 b{display:block;font:700 clamp(24px,7vw,32px)/1.1 Tajawal,sans-serif}
+.grid3 span{font:500 13px Tajawal,sans-serif;opacity:.85}
+#since .names{font:700 clamp(26px,7vw,36px)/1.3 "Aref Ruqaa",Amiri,serif;display:flex;align-items:center;justify-content:center;gap:12px}
+#since .names svg{width:28px;height:28px;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{15%{transform:scale(1.25)}30%{transform:scale(1)}}
+#since .total{font:500 15px Tajawal,sans-serif;color:var(--soft);margin:12px 0 0}
+</style>
   <section id="since" hidden>
     <div class="names"><span id="n1"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4 6.4 4c2.4 0 3.9 1.4 5.6 3.4C13.7 5.4 15.2 4 17.6 4c4.1 0 6 4.4 4.4 7.7C19.5 16.4 12 21 12 21z" fill="#c9304a"/></svg><span id="n2"></span></div>
-    <p class="lbl">صار لنا مع بعض</p>
-    <div class="grid">
+    <p class="lbl" style="margin-top:6px">صار لنا مع بعض</p>
+    <div class="grid3">
       <div><b id="sy">0</b><span>سنة</span></div><div><b id="sm">0</b><span>شهر</span></div><div><b id="sd">0</b><span>يوم</span></div>
       <div><b id="sh">0</b><span>ساعة</span></div><div><b id="smin">0</b><span>دقيقة</span></div><div><b id="ss">0</b><span>ثانية</span></div>
     </div>
     <p class="total" id="total"></p>
   </section>
+
+  <section id="count" hidden>
+    <h2>باقي على 2027</h2>
+    <p class="lbl">وأول لحظة فيها بتكون معك</p>
+    <div class="grid3">
+      <div><b id="ch">0</b><span>ساعة</span></div><div><b id="cm">0</b><span>دقيقة</span></div><div><b id="cs">0</b><span>ثانية</span></div>
+    </div>
+  </section>
+
+<style>
+#letter{text-align:start;min-height:2em}
+#letter p{margin:0 0 20px;white-space:pre-line}
+#letter .caret{display:inline-block;width:2px;height:1.1em;background:var(--ink);vertical-align:-3px;margin-inline-start:2px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#skip{font:500 13px Tajawal,sans-serif;color:var(--soft);background:none;border:0;text-decoration:underline;min-height:44px}
+.sign{font:700 26px "Aref Ruqaa",Amiri,serif;margin:8px 0 0;text-align:start;opacity:0;transition:opacity 1s}
+.sign.in{opacity:1}
+</style>
   <hr>
-  <div id="letter"></div>
+  <div id="letter" aria-live="off"></div>
+  <button id="skip" hidden>اعرضي الرسالة كاملة</button>
   <p class="sign" id="sign"></p>
+
+<style>
+#reasons .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;perspective:900px}
+.rc{position:relative;min-height:120px;border:0;padding:0;background:none;transform-style:preserve-3d;transition:transform .7s}
+.rc.flip{transform:rotateY(180deg)}
+.rc>span{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;padding:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.rc .f{background:var(--wine2);color:var(--paper2);font:700 15px Tajawal,sans-serif;gap:4px}
+.rc .f svg{width:30px;height:30px}
+.rc .b{background:var(--paper2);border:2px solid var(--wine2);color:var(--ink);transform:rotateY(180deg);font:700 18px/1.6 Amiri,serif}
+</style>
+  <section id="reasons" hidden>
+    <h2>أشياء أحبها فيك</h2>
+    <p class="lbl">اقلبي كل كرت</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
 </article>
+
+<!-- fireworks -->
+<style>
+#fw{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
+#hny{position:fixed;inset:0;z-index:31;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity 1s}
+#hny.on{opacity:1}
+#hny b{font:700 clamp(40px,11vw,72px)/1.2 "Aref Ruqaa",serif;color:#ffd9a0;text-shadow:0 4px 30px #000a;text-align:center}
+</style>
+<canvas id="fw" aria-hidden="true"></canvas>
+<div id="hny"><b id="hnyText"></b></div>
 
 <script>
 {
 const $=i=>document.getElementById(i);
+const NEWYEAR=new Date('2027-01-01T00:00:00+03:00').getTime();
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const heartSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4 6.4 4c2.4 0 3.9 1.4 5.6 3.4C13.7 5.4 15.2 4 17.6 4c4.1 0 6 4.4 4.4 7.7C19.5 16.4 12 21 12 21z" fill="#ff8fa6"/></svg>';
 const fallback=`العنوان: كل عام وأنت حبي
-اسم الأغنية:
-المغني:
-رابط الأغنية:
-التوقيع:
 ===
 `;
 
 function parse(txt){
   const [head,...rest]=txt.replace(/\r/g,'').split(/^===.*$/m);
   const get=k=>{const m=head.match(new RegExp('^'+k+'\\s*:\\s*(.*)$','m'));return m?m[1].trim():'';};
-  return{title:get('العنوان'),song:get('اسم الأغنية'),artist:get('المغني'),link:get('رابط الأغنية'),sign:get('التوقيع'),names:get('الأسماء'),sub:get('تحت العنوان'),start:get('تاريخ البداية'),
+  const list=k=>get(k).split('|').map(s=>s.trim()).filter(Boolean);
+  return{title:get('العنوان'),sub:get('تحت العنوان'),song:get('اسم الأغنية'),artist:get('المغني'),link:get('رابط الأغنية'),
+    sign:get('التوقيع'),names:get('الأسماء'),start:get('تاريخ البداية'),env:get('على الظرف'),
+    reasons:list('أشياء أحبها فيك'),
     paras:rest.join('').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)};
 }
 
@@ -101,6 +199,31 @@ function embedFor(url){
   return null;
 }
 
+/* hearts */
+$('hearts').innerHTML=reduce?'':Array.from({length:16},()=>{
+  const s=10+Math.random()*16;
+  return `<i style="left:${Math.random()*100}%;--s:${s}px;--d:${9+Math.random()*9}s;--w:-${Math.random()*15}s;--x:${(Math.random()*80-40)|0}px"></i>`;
+}).join('');
+
+/* torn paper */
+const edge=(n,s)=>Array.from({length:n+1},(_,i)=>{const t=i/n*100,j=Math.random()*1.4+.2;
+  return s==='t'?`${t}% ${j*.6}%`:s==='r'?`${100-j*1.6}% ${t}%`:s==='b'?`${100-t}% ${100-j*.6}%`:`${j*1.6}% ${100-t}%`;});
+$('paper').style.clipPath=`polygon(${[...edge(40,'t'),...edge(90,'r'),...edge(40,'b'),...edge(90,'l')].join(',')})`;
+
+/* song */
+let em=null;
+function startSong(){
+  $('disc').classList.add('spin');
+  if(!em)return false;
+  const box=$('embed');
+  if(box.firstChild)return true;
+  box.className=em.sp?'sp':'';box.style.display='block';
+  const f=document.createElement('iframe');
+  f.src=em.src;f.referrerPolicy='strict-origin-when-cross-origin';f.allow='autoplay; encrypted-media';f.allowFullscreen=true;
+  box.appendChild(f);return true;
+}
+
+/* together since */
 function since(c){
   let d=null,s=c.start.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x));
   let m=s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
@@ -117,41 +240,111 @@ function since(c){
     if(mo<0){y--;mo+=12;}
     $('sy').textContent=Math.max(y,0);$('sm').textContent=Math.max(mo,0);$('sd').textContent=Math.max(dd,0);
     $('sh').textContent=now.getHours();$('smin').textContent=now.getMinutes();$('ss').textContent=now.getSeconds();
-    const days=Math.floor((now-d)/864e5);
-    $('total').textContent=`يعني ${days.toLocaleString('ar-SA')} يوم من الحب`;
+    $('total').textContent=`يعني ${Math.floor((now-d)/864e5).toLocaleString('ar-SA')} يوم من الحب`;
   };
   tick();setInterval(tick,1000);
 }
 
-function render(c){
-  since(c);
-  if(c.sub)$('sub').textContent=c.sub.split(/\s*\|\s*/).join('\n');
-  if(c.title){$('title').textContent=c.title;document.title=c.title;}
-  $('songName').textContent=c.song;$('artist').textContent=c.artist;
-  $('song').hidden=!c.song&&!c.link;
-  const play=$('play');
-  play.href=c.link||'#';
-  const em=c.link?embedFor(c.link):null;
-  play.onclick=e=>{
-    $('disc').classList.add('spin');
-    if(em){
-      e.preventDefault();
-      const box=$('embed');box.className=em.sp?'sp':'';box.style.display='block';
-      box.innerHTML='';const f=document.createElement('iframe');
-      f.src=em.src;f.referrerPolicy='strict-origin-when-cross-origin';f.allow='autoplay; encrypted-media';f.allowFullscreen=true;box.appendChild(f);
-    }
-  };
-  const L=$('letter');L.innerHTML='';
-  c.paras.forEach(t=>{const p=document.createElement('p');p.textContent=t;L.appendChild(p);});
-  $('sign').textContent=c.sign;
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.2});
-  L.querySelectorAll('p').forEach((x,i)=>{x.style.transitionDelay=(i*.15)+'s';io.observe(x);});
+/* countdown + fireworks */
+let her='';
+function countdown(){
+  if(Date.now()>=NEWYEAR)return;
+  $('count').hidden=false;
+  const pad=n=>String(n).padStart(2,'0');
+  const t=setInterval(tick,1000);tick();
+  function tick(){
+    const left=Math.max(0,NEWYEAR-Date.now())/1000;
+    $('ch').textContent=Math.floor(left/3600);$('cm').textContent=pad(Math.floor(left%3600/60));$('cs').textContent=pad(Math.floor(left%60));
+    if(left<=0){clearInterval(t);$('count').hidden=true;celebrate();}
+  }
+}
+const cv=$('fw'),cx=cv.getContext('2d');let parts=[],running=false;
+const fit=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;};
+const ro=new ResizeObserver(fit);ro.observe(document.documentElement);
+const cols=['#ff4f8b','#ffd27a','#ffb3c4','#ffffff','#c9b6ff'];
+function burst(){
+  const x=cv.width*(.15+Math.random()*.7),y=cv.height*(.12+Math.random()*.35),c=cols[Math.floor(Math.random()*cols.length)];
+  for(let i=0;i<80;i++){const a=Math.random()*6.283,v=(1+Math.random()*4)*devicePixelRatio;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c});}
+}
+function frame(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.l>0);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.05*devicePixelRatio;p.vx*=.99;p.l-=.011;cx.globalAlpha=Math.max(p.l,0);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,2.2*devicePixelRatio,0,6.283);cx.fill();}
+  cx.globalAlpha=1;
+  if(parts.length||running)requestAnimationFrame(frame);else running=false;
+}
+function celebrate(){
+  $('hnyText').textContent=her?`سنة سعيدة يا ${her}`:'سنة سعيدة';
+  $('hny').classList.add('on');setTimeout(()=>$('hny').classList.remove('on'),6000);
+  if(reduce)return;
+  let n=0;running=true;const go=()=>{burst();if(++n<14)setTimeout(go,380);else running=false;};
+  go();frame();
 }
 
-// torn paper edges
-const edge=(n,s)=>Array.from({length:n+1},(_,i)=>{const t=i/n*100,j=Math.random()*1.6+.2;
-  return s==='t'?`${t}% ${j}%`:s==='r'?`${100-j*1.6}% ${t}%`:s==='b'?`${100-t}% ${100-j}%`:`${j*1.6}% ${100-t}%`;});
-$('paper').style.clipPath=`polygon(${[...edge(40,'t'),...edge(70,'r'),...edge(40,'b'),...edge(70,'l')].join(',')})`;
+/* typewriter letter */
+let typing=null;
+function typeLetter(paras,onDone){
+  const L=$('letter');L.innerHTML='';
+  const els=paras.map(()=>{const p=document.createElement('p');L.appendChild(p);return p;});
+  if(reduce){paras.forEach((t,i)=>els[i].textContent=t);onDone();return;}
+  const caret=document.createElement('span');caret.className='caret';
+  let pi=0,ci=0,done=false;
+  $('skip').hidden=false;
+  const finish=()=>{if(done)return;done=true;clearTimeout(typing);paras.forEach((t,i)=>els[i].textContent=t);caret.remove();$('skip').hidden=true;onDone();};
+  $('skip').onclick=finish;
+  const step=()=>{
+    if(pi>=paras.length)return finish();
+    const t=paras[pi];
+    ci++;els[pi].textContent=t.slice(0,ci);els[pi].appendChild(caret);
+    if(ci>=t.length){pi++;ci=0;typing=setTimeout(step,500);return;}
+    const ch=t[ci-1];
+    typing=setTimeout(step,/[.،,!؟\n]/.test(ch)?260:38);
+  };
+  step();
+}
+
+/* reasons */
+function reasons(list){
+  if(!list.length)return;
+  $('reasons').hidden=false;
+  const box=$('cards');
+  list.forEach((r,i)=>{
+    const b=document.createElement('button');b.className='rc';b.setAttribute('aria-label','اقلبي الكرت '+(i+1));
+    const f=document.createElement('span');f.className='f';f.innerHTML=heartSvg+'<em style="font-style:normal">'+(i+1)+'</em>';
+    const k=document.createElement('span');k.className='b';k.textContent=r;
+    b.append(f,k);b.onclick=()=>b.classList.toggle('flip');box.appendChild(b);
+  });
+}
+
+/* boot */
+let C=null,opened=false;
+function render(c){
+  C=c;
+  if(c.title){$('title').textContent=c.title;document.title=c.title;}
+  $('sub').textContent=c.sub.split(/\s*\|\s*/).join('\n');
+  $('songName').textContent=c.song;$('artist').textContent=c.artist;
+  $('song').hidden=!c.song&&!c.link;
+  $('play').href=c.link||'#';
+  em=c.link?embedFor(c.link):null;
+  $('play').onclick=e=>{if(startSong())e.preventDefault();};
+  const nm=c.names.split(/\s+و\s*|\s*&\s*|\s*-\s*|،|,/).map(x=>x.trim()).filter(Boolean);
+  her=nm[1]||'';
+  $('envName').textContent=c.env||(her?'لـ'+her:'');
+  since(c);countdown();reasons(c.reasons);
+  $('sign').textContent=c.sign;
+}
+
+function open(){
+  if(opened||!C)return;opened=true;
+  $('env').classList.add('open');
+  startSong();
+  setTimeout(()=>{$('intro').classList.add('gone');document.body.classList.remove('locked');
+    if(Date.now()>=NEWYEAR&&Date.now()<NEWYEAR+3*864e5)setTimeout(celebrate,600);
+  },1500);
+  const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();typeLetter(C.paras,()=>$('sign').classList.add('in'));}},{threshold:.1});
+  io.observe($('letter'));
+}
+$('env').onclick=open;$('openBtn').onclick=open;
 
 fetch('content.txt?'+Date.now()).then(r=>r.ok?r.text():Promise.reject()).catch(()=>fallback).then(t=>render(parse(t)));
 }
