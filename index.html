@@ -49,7 +49,7 @@ hr{border:0;border-top:1.5px solid var(--ink);opacity:.5;margin:30px 0 22px}
 <body>
 <article id="paper">
   <h1 id="title">كل عام وأنت حبي</h1>
-  <p class="sub">شغّل الأغنية واقرأ الرسالة</p>
+  <p class="sub" id="sub">شغّلي أغنيتنا، وخلّي الرسالة تحكي عني</p>
   <div id="song">
     <div class="cover">
       <div><b id="songName"></b><br><span id="artist"></span></div>
@@ -89,7 +89,7 @@ const fallback=`العنوان: كل عام وأنت حبي
 function parse(txt){
   const [head,...rest]=txt.replace(/\r/g,'').split(/^===.*$/m);
   const get=k=>{const m=head.match(new RegExp('^'+k+'\\s*:\\s*(.*)$','m'));return m?m[1].trim():'';};
-  return{title:get('العنوان'),song:get('اسم الأغنية'),artist:get('المغني'),link:get('رابط الأغنية'),sign:get('التوقيع'),names:get('الأسماء'),start:get('تاريخ البداية'),
+  return{title:get('العنوان'),song:get('اسم الأغنية'),artist:get('المغني'),link:get('رابط الأغنية'),sign:get('التوقيع'),names:get('الأسماء'),sub:get('تحت العنوان'),start:get('تاريخ البداية'),
     paras:rest.join('').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)};
 }
 
@@ -125,6 +125,7 @@ function since(c){
 
 function render(c){
   since(c);
+  if(c.sub)$('sub').textContent=c.sub;
   if(c.title){$('title').textContent=c.title;document.title=c.title;}
   $('songName').textContent=c.song;$('artist').textContent=c.artist;
   $('song').hidden=!c.song&&!c.link;
